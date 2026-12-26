@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cucù online</title>
+<meta name="description" content="Il gioco di carte del Cucù, online con gli amici: da 2 a 10 giocatori, da telefono e da PC.">
+<meta name="theme-color" content="#0b5a66">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e2412b'/%3E%3Ccircle cx='15' cy='16' r='9' fill='%23ffd34d'/%3E%3Cpath d='M22 13l8 3-8 3z' fill='%23fff'/%3E%3Ccircle cx='17' cy='13' r='2' fill='%23222'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--tavolo:#0b5a66;--scuro:#073f48;--chiaro:#137585;--carta:#fffaf0;--ink:#1d2a2c;--rosso:#e2412b;--giallo:#ffd34d;--grigio:#5c6b6d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--tavolo);color:#fff;font:500 16px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input{font:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 20px;font-weight:800;cursor:pointer;background:var(--rosso);color:#fff;box-shadow:0 4px 0 #9c2413}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #9c2413}
+button:disabled{opacity:.5;cursor:default}
+button.chiaro{background:var(--giallo);color:#3b2700;box-shadow:0 4px 0 #b88a12}
+button.piatto{background:var(--scuro);box-shadow:none;color:#fff;min-height:44px;padding:8px 14px;font-weight:700}
+:focus-visible{outline:3px solid var(--giallo);outline-offset:3px}
+[hidden]{display:none!important}
+.vista{min-height:100%;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.foglio{background:var(--carta);color:var(--ink);border-radius:20px;padding:22px;box-shadow:0 10px 0 var(--scuro)}
+#avviso{position:fixed;z-index:30;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;width:max-content;max-width:calc(100vw - 32px);font-weight:700}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="denari" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#b87a0a"/><circle cx="12" cy="12" r="9.6" fill="#f7c02c"/><circle cx="12" cy="12" r="6.4" fill="#e2412b"/><path d="M12 6.4l1.5 3.6 3.9.3-3 2.5 1 3.8-3.4-2-3.4 2 1-3.8-3-2.5 3.9-.3z" fill="#fff3c4"/></symbol>
+<symbol id="coppe" viewBox="0 0 24 24"><path d="M4 3h16c0 6-2 10-6 11v3l4 3v2H6v-2l4-3v-3C6 13 4 9 4 3z" fill="#d8361f"/><path d="M14 14c4-1 6-5 6-11h-4c0 6-1 9-4 11v8h6v-2l-4-3z" fill="#a82313"/><rect x="3.4" y="2" width="17.2" height="3" rx="1.5" fill="#f7c02c"/><circle cx="11" cy="9" r="1.8" fill="#f7c02c"/></symbol>
+<symbol id="spade" viewBox="0 0 24 24"><path d="M12 0l2.4 3v12H9.600V3z" fill="#2f78c4"/><path d="M12 0l2.4 3v12H12z" fill="#1c5291"/><rect x="5" y="14.5" width="14" height="2.8" rx="1.4" fill="#f7c02c"/><rect x="10.6" y="17" width="2.8" height="5" fill="#a82313"/><circle cx="12" cy="22.3" r="1.7" fill="#f7c02c"/></symbol>
+<symbol id="bastoni" viewBox="0 0 24 24"><path d="M9 1c3-1.5 6 0 6 3l-1.5 18c-.2 2-2.8 2-3 0L8 6C7.6 4 7.5 2 9 1z" fill="#3f9142"/><path d="M12.5.5c1.7.4 2.5 1.7 2.5 3.500l-1.5 18c0 1-.8 1.5-1.5 1.500z" fill="#286b30"/><path d="M8.5 9C6 8 5 6.5 5 5c2 0 3.5 1 4 2.500zM14.3 13c2.5-1 3.5-2.5 3.5-4-2 0-3 1-3.5 2.500z" fill="#6bbf59"/></symbol>
+<symbol id="fante" viewBox="0 0 64 80"><path d="M8 80c0-20 8-28 24-28s24 8 24 28z" fill="#2f78c4"/><path d="M32 52c16 0 24 8 24 28H32z" fill="#1c5291"/><path d="M24 52h16l-8 13z" fill="#f7c02c"/><path d="M18 26h28v18c0 5-5 8-7 8H25c-2 0-7-3-7-8z" fill="#7a3e16"/><path d="M22 28h20v13c0 7-5 12-10 12s-10-5-10-12z" fill="#f6cda4"/><circle cx="28" cy="38" r="1.7" fill="#222"/><circle cx="36.5" cy="38" r="1.7" fill="#222"/><path d="M29 46q3 2.5 6 0" stroke="#a82313" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M14 30c0-12 8-18 20-18 9 0 16 5 17 16z" fill="#e2412b"/><rect x="12" y="27" width="41" height="5" rx="2.5" fill="#a82313"/><path d="M42 20C44 8 52 2 60 3c-1 9-7 16-16 19z" fill="#f7c02c"/></symbol>
+<symbol id="cavallo" viewBox="0 0 64 80"><path d="M12 80c2-18 6-24 6-34 0-20 10-34 28-38l2-8 5 9c7 9 9 22 9 38 0 14 0 22 2 33z" fill="#8a4b1f"/><path d="M46 8l2-8 5 9c7 9 9 22 9 38 0 14 0 22 2 33H46c4-22 6-50 0-72z" fill="#3a2010"/><path d="M24 26C14 34 4 42 3 49c0 5 5 8 9 6 8-1 14-5 20-6z" fill="#a8602c"/><circle cx="29" cy="28" r="2.6" fill="#1a0f08"/><circle cx="8" cy="48" r="1.4" fill="#3a2010"/><path d="M18 33l7 18M25 51c10-2 18-9 21-20M20 34c8-4 16-8 26-9" stroke="#e2412b" stroke-width="3" fill="none"/><circle cx="25" cy="51" r="3" fill="#f7c02c"/><path d="M14 72h50v8H12z" fill="#e2412b"/></symbol>
+<symbol id="re" viewBox="0 0 64 80"><path d="M4 80c0-20 10-28 28-28s28 8 28 28z" fill="#e2412b"/><path d="M32 52c18 0 28 8 28 28H32z" fill="#a82313"/><path d="M14 58c6-6 30-6 36 0l-4 7c-6-4-22-4-28 0z" fill="#fff"/><circle cx="24" cy="59" r="1.3" fill="#222"/><circle cx="40" cy="59" r="1.3" fill="#222"/><path d="M20 24h24v16H20z" fill="#f6cda4"/><path d="M17 26h5v12c4 4 16 4 20 0V26h5v16c0 12-8 20-15 20s-15-8-15-20z" fill="#e8e2d4"/><path d="M27 43q5-4 10 0-5 3-10 0z" fill="#a82313"/><circle cx="27" cy="33" r="1.8" fill="#222"/><circle cx="37" cy="33" r="1.8" fill="#222"/><path d="M13 25L10 5l11 9L32 1l11 13 11-9-3 20z" fill="#f7c02c"/><path d="M32 1l11 13 11-9-3 20H32z" fill="#d99a12"/><rect x="13" y="21" width="38" height="5" fill="#b87a0a"/><circle cx="32" cy="16" r="2.8" fill="#2f78c4"/><circle cx="21" cy="19" r="1.8" fill="#e2412b"/><circle cx="43" cy="19" r="1.8" fill="#e2412b"/></symbol>
+<symbol id="cuore" viewBox="0 0 24 22"><path d="M12 21C4 15 1 11 1 6.5 1 3 3.5 1 6.5 1 9 1 11 2.5 12 4.5 13 2.5 15 1 17.5 1 20.5 1 23 3 23 6.5 23 11 20 15 12 21z"/></symbol>
+<symbol id="uccello" viewBox="0 0 120 100"><path d="M30 62L2 74l6 6-4 8 34-10z" fill="#1c5291"/><path d="M24 58c0-26 18-44 42-44 18 0 30 12 30 30 0 26-18 42-42 42-18 0-30-10-30-28z" fill="#2f78c4"/><path d="M44 80c-2-22 14-34 48-26-4 20-18 32-38 32-4 0-8-2-10-6z" fill="#fffaf0"/><path d="M56 78l4-20M66 78l6-20M78 70l6-14" stroke="#1c5291" stroke-width="3"/><path d="M30 54c12-8 26-6 34 4-8 12-24 14-34 6z" fill="#1c5291"/><path d="M93 30l26-10-20 22z" fill="#ffd34d"/><path d="M95 42l22 8-24 4z" fill="#d99a12"/><circle cx="80" cy="33" r="8" fill="#fff"/><circle cx="82" cy="33" r="4.5" fill="#1a1a1a"/><circle cx="84" cy="31" r="1.5" fill="#fff"/><path d="M58 15c-2-8-8-12-14-12 0 8 4 12 10 14M66 14c0-7-3-11-8-14-2 7 0 11 4 15" fill="#1c5291"/></symbol>
+</defs>
+</svg>
+
+<div id="avviso" role="status" hidden></div>
+
+<style>
+#casa{display:grid;align-items:center;justify-items:center;gap:20px;max-width:1080px;margin:auto}
+#casa .scena{width:min(100%,360px)}
+#casa .scena svg{display:block;width:100%}
+#casa h1{font-size:clamp(44px,12vw,72px);color:#fff}
+#casa .sotto{margin:8px 0 18px;font-size:17px}
+#casa form{display:grid;gap:14px;width:min(100%,430px)}
+label{font-weight:800;display:grid;gap:6px}
+input{width:100%;min-height:52px;border:2px solid #b9b3a2;border-radius:12px;background:#fff;color:var(--ink);padding:8px 14px;font-size:18px;font-weight:700}
+#codice{text-transform:uppercase;letter-spacing:.3em;text-align:center}
+#codice::placeholder{color:#8d8a80}
+.oppure{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;border-top:2px dashed #d8d0bc;padding-top:14px}
+#pendolo{transform-origin:180px 250px;animation:pendolo 1.600s ease-in-out infinite alternate}
+@keyframes pendolo{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+#affaccio{animation:affaccio 6s ease-in-out infinite}
+@keyframes affaccio{0%,60%,100%{transform:translateX(0)}66%,72%,80%{transform:translateX(16px)}69%,76%{transform:translateX(6px)}}
+@media(min-width:760px){#casa{grid-template-columns:1fr 1fr;min-height:calc(100vh - 32px)}#casa .scena{width:min(100%,460px)}}
+@media(max-width:759px){#casa .scena{width:min(66vw,250px);margin-bottom:-8px}#casa{gap:6px}#casa .testi{text-align:center}#casa form{text-align:left}}
+</style>
+<main id="casa" class="vista">
+  <div class="scena">
+    <svg viewBox="0 0 360 400" role="img" aria-label="Un orologio a cucù con l’uccellino affacciato e un ventaglio di carte italiane">
+      <g id="pendolo"><rect x="176" y="250" width="8" height="112" fill="#d99a12"/><circle cx="180" cy="368" r="22" fill="#d99a12"/><circle cx="177" cy="365" r="18" fill="#ffd34d"/></g>
+      <path d="M130 270v62M232 270v44" stroke="#073f48" stroke-width="4"/><path d="M120 330h20l-4 34q-6 8-12 0zM222 312h20l-4 34q-6 8-12 0z" fill="#7a3e16"/>
+      <rect x="82" y="118" width="196" height="160" rx="8" fill="#8a4b1f"/><rect x="180" y="118" width="98" height="160" rx="8" fill="#73390f"/>
+      <path d="M82 158h196M82 198h196M82 238h196" stroke="#5e2f12" stroke-width="3"/>
+      <circle cx="180" cy="212" r="54" fill="#5e2f12"/><circle cx="180" cy="210" r="48" fill="#fffaf0"/>
+      <g fill="#1d2a2c"><path d="M177 166h6v12h-6zM177 242h6v12h-6zM136 207h12v6h-12zM212 207h12v6h-12z"/><path d="M177 212l-1-30 4-7 4 7-1 30z"/><path d="M179 207l24 13-2 5-25-10z"/><circle cx="180" cy="210" r="6" fill="#e2412b"/></g>
+      <rect x="140" y="82" width="80" height="70" rx="34" fill="#2a1408"/>
+      <svg x="146" y="82" width="92" height="76" overflow="visible"><g id="affaccio"><use href="#uccello" width="92" height="76"/></g></svg>
+      <rect x="136" y="150" width="88" height="10" rx="4" fill="#5e2f12"/>
+      <path d="M140 84v66l-26-6V94z" fill="#3f9142"/><path d="M122 104l12-3v16l-12 1z" fill="#ffd34d"/>
+      <path d="M180 14L50 128l18 18 112-94 112 94 18-18z" fill="#e2412b"/><path d="M180 14l130 114-18 18-112-94z" fill="#a82313"/>
+      <path d="M180 14L50 128l6 6L180 28l124 106 6-6z" fill="#ffb09f" opacity=".55"/>
+      <g id="ventaglio"></g>
+    </svg>
+  </div>
+  <div class="testi">
+    <h1>Cucù</h1>
+    <p class="sotto">Una carta a testa, tre vite. Chi ha la più bassa ne perde una.</p>
+    <form id="ingresso" class="foglio" autocomplete="off">
+      <button type="button" id="rientra" class="chiaro" hidden></button>
+      <label>Il tuo nome<input id="nome" maxlength="14" placeholder="Come ti chiami?" autocomplete="nickname"></label>
+      <button type="submit" id="crea">Crea stanza</button>
+      <div class="oppure">
+        <label>Hai un codice?<input id="codice" maxlength="4" placeholder="ABCD" autocapitalize="characters" spellcheck="false"></label>
+        <button type="button" id="entra" class="chiaro">Entra con codice</button>
+      </div>
+      <button type="button" class="piatto regole">Come si gioca</button>
+    </form>
+  </div>
+</main>
+
+<style>
+#sala{max-width:620px;margin:auto;display:grid;gap:18px;align-content:start}
+#sala header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sala .invito{text-align:center;display:grid;gap:14px}
+#sala .lettere{display:flex;justify-content:center;gap:8px}
+#sala .lettere b{font:400 44px/1 Caprasimo,Georgia,serif;background:#fff;color:var(--rosso);border:2px solid #d8d0bc;border-radius:12px;width:64px;padding:14px 0;box-shadow:0 4px 0 #d8d0bc}
+#sala p{margin:0}
+#lista{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#lista li{display:flex;align-items:center;gap:10px;background:var(--scuro);border-radius:12px;padding:8px 12px;min-height:52px;font-weight:700}
+#lista small{font-weight:500;font-size:14px;color:#bfe3e8;display:block}
+#lista button{margin-left:auto}
+.faccia{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1d2a2c}
+</style>
+<main id="sala" class="vista" hidden>
+  <header><h1 style="font-size:32px">Sala d’attesa</h1><button class="piatto esci">Esci</button></header>
+  <section class="foglio invito">
+    <p>Codice della stanza</p>
+    <div class="lettere" id="lettere"></div>
+    <button id="copia" class="chiaro">Copia l’invito</button>
+    <p id="linkVisibile" style="font-size:14px;color:var(--grigio);overflow-wrap:anywhere;user-select:all"></p>
+  </section>
+  <section><h2 style="font-size:24px" id="quanti"></h2><ul id="lista"></ul></section>
+  <button id="avvia" style="min-height:58px;font-size:19px">Inizia la partita</button>
+  <p id="attendi" style="text-align:center"></p>
+  <button class="piatto regole">Come si gioca</button>
+</main>
+
+<style>
+#tavolo{height:100%;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding-top:max(8px,env(safe-area-inset-top))}
+#barra{display:flex;align-items:center;gap:8px}
+#barra b{margin-right:auto;font-weight:700;white-space:nowrap}
+#barra button{padding:8px 11px;white-space:nowrap;font-size:15px}
+#piano{position:relative;display:flex;flex-direction:column;gap:10px;justify-content:space-evenly;overflow-y:auto;padding-top:8px}
+#piano>*{flex:none}
+#posti{display:flex;flex-wrap:wrap;gap:15px 6px;justify-content:center}
+.posto{width:calc((100% - 12px)/3);max-width:128px;background:var(--scuro);border:3px solid transparent;border-radius:14px;padding:6px 4px;text-align:center;position:relative}
+.posto.tocca{border-color:var(--giallo)}
+.posto.perde{border-color:var(--rosso);background:#7d2115}
+.posto.fuori{opacity:.55}
+.posto .cartina{height:66px;width:42px;margin:0 auto 3px;position:relative}
+.posto .nome{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.posto .stato{font-size:13px;line-height:1.2;color:#cfeaee;min-height:16px}
+.vite{display:flex;gap:2px;justify-content:center;height:13px}
+.vite svg{width:14px;height:13px;fill:var(--rosso)}
+.vite svg.persa{fill:#3d767e}
+.perde .vite svg.persa{fill:#b06a5f}
+.mazz{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);z-index:1;background:var(--giallo);color:#3b2700;font-weight:800;font-size:13px;line-height:1;border-radius:9px;padding:5px 7px}
+.cartina svg,#mia svg{display:block;width:100%;height:100%;filter:none}
+#centro{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
+#orologio{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--giallo) var(--p,0%),var(--scuro) 0)}
+#orologio span{width:52px;height:52px;border-radius:50%;background:var(--carta);color:var(--ink);display:grid;place-items:center;font:400 24px/1 Caprasimo,Georgia,serif}
+#orologio.fretta{background:conic-gradient(var(--rosso) var(--p,0%),var(--scuro) 0)}
+#messaggio{font-weight:800;font-size:18px;line-height:1.25;margin:0;max-width:300px}
+#ultimo{margin:4px 0 0;font-size:14px;color:#cfeaee;max-width:300px}
+#mano{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--scuro);border:3px solid transparent;border-radius:20px;padding:12px;width:100%;max-width:560px;margin:auto}
+#mano.tocca{border-color:var(--giallo)}
+#mano.perde{border-color:var(--rosso);background:#7d2115}
+#mia{width:clamp(88px,25vw,118px);aspect-ratio:100/160}
+#mia.gira{animation:gira .45s ease-out}
+@keyframes gira{from{transform:rotateY(90deg)}to{transform:none}}
+#mano .chi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-weight:800}
+#mano .mazz{position:static;transform:none}
+#nomeCarta{font:400 26px/1.1 Caprasimo,Georgia,serif}
+#nota{font-size:14px;line-height:1.3;color:#cfeaee;margin:2px 0 8px}
+#tasti{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tasti button{padding:8px 4px;font-size:18px;line-height:1.1;min-height:56px}
+#tasti small{display:block;font-size:13px;font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.volo{position:fixed;z-index:15;pointer-events:none}
+#cucu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+#cucu div{text-align:center;background:var(--rosso);width:100%;padding:20px 16px 24px;animation:fascia 2.200s both}
+#cucu svg{width:min(46vw,220px);height:min(38vw,183px);animation:salta .4s ease-in-out 4 alternate}
+#cucu strong{display:block;font:400 clamp(56px,16vw,110px)/1 Caprasimo,Georgia,serif;color:var(--giallo)}
+#cucu span{font-weight:800;font-size:18px}
+@keyframes fascia{0%{transform:translateX(-100%)}12%,86%{transform:none}100%{transform:translateX(100%)}}
+@keyframes salta{to{transform:translateY(-14px) rotate(-4deg)}}
+#vittoria{position:fixed;inset:0;z-index:18;background:#073f48e6;display:grid;place-items:center;padding:20px;overflow:auto}
+#vittoria .foglio{text-align:center;width:min(100%,420px);display:grid;gap:14px;justify-items:center}
+#vittoria button{width:100%}
+@media(min-width:800px) and (min-height:640px){
+  #piano{display:block;overflow:visible;width:100%;height:100%;max-width:1160px;margin:0 auto}
+  #piano::before{content:"";position:absolute;inset:14% 9% 0;border-radius:50%;background:var(--chiaro);box-shadow:inset 0 0 0 10px #0e6472}
+  #posti{position:absolute;inset:0;display:block}
+  .posto{position:absolute;width:120px;left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
+  #centro{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:360px}
+  #orologio{width:84px;height:84px}#orologio span{width:66px;height:66px;font-size:30px}
+}
+@media(max-height:700px) and (max-width:799px){.posto .cartina{height:50px;width:32px}#mia{width:84px}}
+@media(max-width:799px),(max-height:760px){.tanti .cartina{height:48px;width:30px}.tanti .posto{padding:4px}.tanti~#centro #orologio{width:56px;height:56px}.tanti~#centro #orologio span{width:42px;height:42px;font-size:20px}}
+@media(max-width:799px) and (max-height:740px){.tanti~#centro{order:-1}#piano{justify-content:flex-start;padding-bottom:18px}}
+@media(max-width:380px){#barra .regole{display:none}}
+dialog{border:0;border-radius:20px;padding:22px;max-width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto;background:var(--carta);color:var(--ink)}
+dialog::backdrop{background:#073f48cc}
+dialog li{margin:7px 0}dialog ul{padding-left:20px}
+dialog .riga{display:flex;gap:12px;margin-top:16px}dialog .riga button{flex:1}
+</style>
+<main id="tavolo" class="vista" hidden>
+  <div id="barra"><b id="titolino"></b><button class="piatto" id="suono" aria-pressed="true">Suoni sì</button><button class="piatto regole">Regole</button><button class="piatto esci">Esci</button></div>
+  <div id="piano">
+    <div id="posti"></div>
+    <div id="centro"><div id="orologio" aria-hidden="true"><span id="secondi"></span></div><div><p id="messaggio" role="status"></p><p id="ultimo"></p></div></div>
+  </div>
+  <section id="mano">
+    <div id="mia"></div>
+    <div>
+      <div class="chi"><span id="mioNome"></span><span class="vite" id="mieVite"></span><span class="mazz" id="mioMazzo" hidden>Mazziere</span></div>
+      <div id="nomeCarta"></div>
+      <p id="nota"></p>
+      <div id="tasti"><button id="sto" class="chiaro">Sto<small>tengo la carta</small></button><button id="passo">Passo<small id="conChi"></small></button></div>
+    </div>
+  </section>
+</main>
+<div id="cucu" hidden></div>
+<div id="vittoria" hidden><div class="foglio"><svg width="150" height="125"><use href="#uccello"/></svg><h2 id="chiVince" style="font-size:34px"></h2><p id="dopo" style="margin:0"></p><button id="ancora">Nuova partita</button><button class="piatto esci">Esci dalla stanza</button></div></div>
+
+<dialog id="regolamento" aria-labelledby="tr">
+  <h2 id="tr" style="font-size:30px">Come si gioca</h2>
+  <ul>
+    <li>Si parte con <b>3 vite</b> e a ogni mano si riceve <b>una carta coperta</b>.</li>
+    <li>Dalla più bassa alla più alta: Asso, 2, 3, 4, 5, 6, 7, Fante, Cavallo, Re. I semi non contano.</li>
+    <li>Comincia chi viene dopo il mazziere. <b>Sto</b>: tieni la carta. <b>Passo</b>: la scambi con il giocatore successivo, che non può rifiutare.</li>
+    <li>Se il successivo ha il <b>Re</b>, fa <b>Cucù!</b>: mostra la carta, lo scambio è bloccato e il suo turno salta.</li>
+    <li>Il mazziere gioca per ultimo e può cambiare con la prima carta del mazzo. Se pesca un Re, tiene la sua.</li>
+    <li>Si scoprono le carte: chi ha <b>la più bassa perde una vita</b>, anche in più di uno se c’è parità.</li>
+    <li>Senza vite si è eliminati. Se tutti i rimasti perderebbero insieme l’ultima vita, la mano si rigioca.</li>
+    <li>Hai <b>20 secondi</b> per turno: se scadono, vale “Sto”. Vince l’ultimo rimasto.</li>
+  </ul>
+  <div class="riga"><button id="chiudiRegole">Ho capito</button></div>
+</dialog>
+<dialog id="conferma" aria-labelledby="tc"><h2 id="tc" style="font-size:26px">Vuoi uscire?</h2><p id="testoConferma"></p><div class="riga"><button class="chiaro" id="resto">Resto</button><button id="esco">Esco</button></div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const NOMI = ['', 'Asso', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Fante', 'Cavallo', 'Re'];
+const SIGLE = ['', 'A', '2', '3', '4', '5', '6', '7', 'F', 'C', 'R'];
+const TINTE = ['#ffd34d', '#ff9d7a', '#8fe0c0', '#a9c9ff', '#ffb3d1', '#d6e67a', '#f7c9a0', '#9fe3f0', '#d3bcff', '#e9e2cf'];
+const calmo = matchMedia('(prefers-reduced-motion:reduce)');
+
+/* ---------- carte ---------- */
+const PUNTI = { 2: [[50, 45], [50, 115]], 3: [[50, 38], [50, 80], [50, 122]], 4: [[32, 48], [68, 48], [32, 112], [68, 112]],
+  5: [[32, 46], [68, 46], [50, 80], [32, 114], [68, 114]], 6: [[32, 42], [68, 42], [32, 80], [68, 80], [32, 118], [68, 118]],
+  7: [[32, 42], [68, 42], [32, 80], [68, 80], [32, 118], [68, 118], [50, 61]] };
+const usa = (s, x, y, l, h = l) => `<use href="#${s}" x="${x - l / 2}" y="${y - h / 2}" width="${l}" height="${h}"/>`;
+function carta({ v, s }, piccola) {
+  const dentro = piccola ? `<text x="50" y="72" text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="68" fill="#1d2a2c">${SIGLE[v]}</text>` + usa(s, 50, 114, 54) : v === 1 ? usa(s, 50, 82, 62)
+    : v < 8 ? PUNTI[v].map(([x, y]) => usa(s, x, y, 27)).join('')
+    : usa(['fante', 'cavallo', 're'][v - 8], 50, 94, 74, 92.5) + usa(s, 80, 25, 24);
+  return `<svg viewBox="0 0 100 160" role="img" aria-label="${NOMI[v]} di ${s}"><rect x="1" y="1" width="98" height="158" rx="10" fill="#fffaf0" stroke="#cbbf9f" stroke-width="2"/><rect x="7" y="7" width="86" height="146" rx="6" fill="none" stroke="#1c5291" stroke-width="1.5"/>${dentro}${piccola ? '' : `<text x="13" y="30" font-family="Caprasimo,Georgia,serif" font-size="24" fill="#1d2a2c">${SIGLE[v]}</text>`}</svg>`;
+}
+const DORSO = `<svg viewBox="0 0 100 160" role="img" aria-label="Carta coperta"><rect x="1" y="1" width="98" height="158" rx="10" fill="#fffaf0"/><rect x="8" y="8" width="84" height="144" rx="6" fill="#e2412b"/><path d="M8 44l42-36 42 36M8 80l42-36 42 36M8 116l42-36 42 36M8 152l42-36 42 36" stroke="#ffd34d" stroke-width="5" fill="none"/><circle cx="50" cy="80" r="17" fill="#fffaf0"/><use href="#uccello" x="35" y="67" width="30" height="26"/></svg>`;
+$('ventaglio').innerHTML = [[{ v: 1, s: 'denari' }, -18, 214, 268], [{ v: 9, s: 'spade' }, 0, 244, 262], [{ v: 10, s: 'coppe' }, 18, 274, 268]]
+  .map(([c, r, x, y]) => `<g transform="rotate(${r} ${x} 420)"><svg x="${x - 38}" y="${y}" width="76" height="122" viewBox="0 0 100 160">${carta(c)}</svg></g>`).join('');
+
+/* ---------- suoni ---------- */
+let audio, suoni = true;
+try { suoni = localStorage.cucuSuoni !== 'no'; } catch {}
+addEventListener('pointerdown', () => { try { audio ??= new AudioContext(); audio.resume(); } catch {} });
+function nota(f, quando, dura, forza = .16) {
+  if (!suoni || !audio || audio.state !== 'running') return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + quando;
+  o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(forza, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + dura);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dura);
+}
+const suona = { cucu() { [0, .85].forEach(d => { nota(784, d, .3); nota(622, d + .32, .45); }); }, tocca() { nota(660, 0, .15); nota(880, .14, .2); },
+  carta() { nota(300, 0, .09, .1); }, perdi() { nota(330, 0, .25); nota(247, .22, .5); }, vinci() { [523, 659, 784, 1047].forEach((f, i) => nota(f, i * .14, .4)); } };
+function mostraSuoni() { $('suono').textContent = suoni ? 'Suoni sì' : 'Suoni no'; $('suono').setAttribute('aria-pressed', suoni); }
+$('suono').onclick = () => { suoni = !suoni; mostraSuoni(); try { localStorage.cucuSuoni = suoni ? 'si' : 'no'; } catch {} };
+mostraSuoni();
+
+/* ---------- rete ---------- */
+let sessione = null, stato = null, taglia = null, ultimoSegno = 0, giro = 0, scade = 0;
+const leggi = d => { try { return JSON.parse(d.getItem('cucu')); } catch { return null; } };
+function ricorda(s) {
+  for (const d of ['sessionStorage', 'localStorage']) try { s ? window[d].setItem('cucu', JSON.stringify(s)) : window[d].removeItem('cucu'); } catch {}
+}
+let spegni;
+function avvisa(t, ms = 3500) { $('avviso').textContent = t; $('avviso').hidden = false; clearTimeout(spegni); if (ms) spegni = setTimeout(() => $('avviso').hidden = true, ms); }
+async function chiama(nome, dati = {}) {
+  let r;
+  try { r = await fetch('/api/' + nome, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...sessione, ...dati }) }); }
+  catch { throw new Error('Non riesco a collegarmi. Controlla la connessione.'); }
+  const j = await r.json().catch(() => ({ errore: 'Il server non risponde, riprova.' }));
+  if (!r.ok) throw Object.assign(new Error(j.errore), { stato: r.status });
+  return j;
+}
+const attendi = ms => new Promise(r => setTimeout(r, ms));
+
+// Un flusso sempre aperto dal server; se cade, si riapre da solo.
+async function collega() {
+  const mio = ++giro;
+  taglia?.abort();
+  let pausa = 500;
+  while (mio === giro && sessione) {
+    taglia = new AbortController();
+    try {
+      ultimoSegno = Date.now();
+      const r = await fetch('/api/flusso', { method: 'POST', body: JSON.stringify(sessione), signal: taglia.signal, cache: 'no-store' });
+      if (r.status === 403 || r.status === 404) { const j = await r.json().catch(() => ({})); if (mio === giro) casa(j.errore || 'La stanza è stata chiusa.'); return; }
+      if (!r.ok) throw 0;
+      const lettore = r.body.getReader(), testo = new TextDecoder();
+      let resto = '';
+      for (;;) {
+        const { done, value } = await lettore.read();
+        if (done || mio !== giro) break;
+        ultimoSegno = Date.now(); pausa = 500;
+        resto += testo.decode(value, { stream: true });
+        const pezzi = resto.split('\n\n'); resto = pezzi.pop();
+        for (const p of pezzi) if (p.startsWith('data: ')) { $('avviso').dataset.rete && ($('avviso').hidden = true, delete $('avviso').dataset.rete); const m = JSON.parse(p.slice(6)); if (m.altrove) { sessione = null; stato = null; giro++; mostra('casa'); avvisa('Stai giocando in un’altra scheda.', 6000); return; } aggiorna(m); }
+      }
+    } catch {}
+    if (mio !== giro || !sessione) return;
+    avvisa('Connessione persa: provo a rientrare…', 0); $('avviso').dataset.rete = 1;
+    await attendi(pausa); pausa = Math.min(pausa * 1.7, 5000);
+  }
+}
+setInterval(() => { if (sessione) chiama('segnale').catch(() => {}); }, 20000);
+setInterval(() => { if (sessione && Date.now() - ultimoSegno > 25000) taglia?.abort(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sessione) { chiama('segnale').catch(() => {}); if (Date.now() - ultimoSegno > 12000) collega(); } });
+addEventListener('online', () => sessione && collega());
+
+/* ---------- schermate ---------- */
+function mostra(q) { for (const v of ['casa', 'sala', 'tavolo']) $(v).hidden = v !== q; if (q !== 'tavolo') { $('vittoria').hidden = true; $('cucu').hidden = true; } }
+function casa(testo) {
+  sessione = null; stato = null; giro++; taglia?.abort(); ricorda(null);
+  history.replaceState(null, '', location.pathname);
+  $('rientra').hidden = true; mostra('casa');
+  if (testo) avvisa(testo, 5000);
+}
+function dentro(s) {
+  sessione = { codice: s.codice, token: s.token }; ricorda(sessione);
+  history.replaceState(null, '', '?stanza=' + s.codice);
+  collega();
+}
+let occupato = false;
+async function ingresso(tipo) {
+  if (occupato) return;
+  const nome = $('nome').value.trim(), codice = $('codice').value.trim().toUpperCase();
+  if (!nome) { avvisa('Scrivi prima il tuo nome.'); return $('nome').focus(); }
+  if (tipo === 'entra' && codice.length !== 4) { avvisa('Il codice è di 4 lettere.'); return $('codice').focus(); }
+  occupato = true;
+  try { try { localStorage.cucuNome = nome; } catch {} dentro(await chiama(tipo, { nome, codice })); }
+  catch (e) { avvisa(e.message); }
+  occupato = false;
+}
+$('ingresso').onsubmit = e => { e.preventDefault(); ingresso($('codice').value.trim() ? 'entra' : 'crea'); };
+$('crea').onclick = e => { e.preventDefault(); ingresso('crea'); };
+$('entra').onclick = () => ingresso('entra');
+
+const link = () => `${location.origin}/?stanza=${stato.codice}`;
+$('copia').onclick = async () => {
+  const testo = `Giochiamo a Cucù! Entra qui: ${link()} (codice ${stato.codice})`;
+  try { await navigator.clipboard.writeText(testo); }
+  catch { const a = document.createElement('textarea'); a.value = testo; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) return avvisa('Copia il link qui sotto a mano.'); }
+  avvisa('Invito copiato: incollalo in chat.');
+};
+const fai = (nome, dati) => chiama(nome, dati).catch(e => avvisa(e.message));
+$('avvia').onclick = $('ancora').onclick = () => fai('avvia');
+$('lista').onclick = e => { const b = e.target.closest('button'); if (b) fai('togli', { id: b.dataset.id }); };
+async function mossa(m) {
+  $('sto').disabled = $('passo').disabled = true;
+  try { await chiama('mossa', { mossa: m, mano: stato.mano }); } catch (e) { avvisa(e.message); if (stato) tasti(); }
+}
+$('sto').onclick = () => mossa('sto');
+$('passo').onclick = () => mossa('passo');
+document.querySelectorAll('.regole').forEach(b => b.onclick = () => $('regolamento').showModal());
+$('chiudiRegole').onclick = () => $('regolamento').close();
+document.querySelectorAll('.esci').forEach(b => b.onclick = () => {
+  const io = stato?.giocatori.find(g => g.id === stato.io);
+  $('testoConferma').textContent = (stato?.fase === 'turno' || stato?.fase === 'svela') && io?.vite
+    ? 'Se esci abbandoni la partita e non puoi rientrare. Se invece chiudi solo la pagina, il tuo posto resta.' : 'Lascerai la stanza.';
+  $('conferma').showModal();
+});
+$('resto').onclick = () => $('conferma').close();
+$('esco').onclick = async () => { $('conferma').close(); await chiama('esci').catch(() => {}); casa(); };
+
+/* ---------- disegno ---------- */
+const cuori = n => [0, 1, 2].map(i => `<svg class="${i < n ? '' : 'persa'}"><use href="#cuore"/></svg>`).join('');
+const vite = n => (n === 1 ? '1 vita' : n + ' vite');
+const stati = { sto: 'Sta', passo: 'Ha scambiato', bloccato: 'Bloccato', cucu: 'Cucù!' };
+
+function aggiorna(s) {
+  const prima = stato;
+  stato = s;
+  scade = Date.now() + s.resta;
+  if (s.fase === 'attesa') return sala();
+  const nuovo = prima && prima.fase !== 'attesa' && s.evento.n !== prima.evento.n ? s.evento : null;
+  const da = nuovo && posizioni(nuovo);
+  mostra('tavolo');
+  tavolo(prima);
+  if (da) anima(nuovo, da);
+  if (nuovo || !prima || prima.fase === 'attesa') {
+    if (nuovo?.tipo === 'cucu') cucu(nuovo);
+    else if (s.turno === s.io && prima?.turno !== s.io) suona.tocca();
+    else suona.carta();
+  }
+  if (s.fase === 'svela' && prima?.fase === 'turno' && !s.esito.rigioca && s.esito.persi.includes(s.io)) setTimeout(suona.perdi, nuovo?.tipo === 'cucu' ? 1800 : 200);
+  if (s.fase === 'fine' && prima && prima.fase !== 'fine') suona.vinci();
+}
+
+function sala() {
+  mostra('sala');
+  const s = stato, capo = s.capo === s.io, pronti = s.giocatori.filter(g => g.online).length;
+  $('lettere').innerHTML = [...s.codice].map(l => `<b>${esc(l)}</b>`).join('');
+  $('linkVisibile').textContent = link();
+  $('quanti').textContent = s.giocatori.length === 1 ? '1 giocatore su 10' : `${s.giocatori.length} giocatori su 10`;
+  $('lista').innerHTML = s.giocatori.map((g, i) => `<li><span class="faccia" style="background:${TINTE[i % 10]}">${esc([...g.nome][0].toUpperCase())}</span><span>${esc(g.nome)}${g.id === s.io ? ' (tu)' : ''}<small>${[g.id === s.capo && 'ha creato la stanza', !g.online && 'non connesso'].filter(Boolean).join(', ')}</small></span>${capo && g.id !== s.io ? `<button class="piatto" data-id="${g.id}" aria-label="Togli ${esc(g.nome)}">Togli</button>` : ''}</li>`).join('');
+  $('avvia').hidden = !capo;
+  $('avvia').disabled = pronti < 2;
+  $('attendi').textContent = capo ? (pronti < 2 ? 'Servono almeno 2 giocatori: manda l’invito.' : '') : 'La partita comincia quando la avvia chi ha creato la stanza.';
+}
+
+function tavolo(prima) {
+  const s = stato, n = s.giocatori.length, k = s.giocatori.findIndex(g => g.id === s.io), io = s.giocatori[k];
+  const nome = id => s.giocatori.find(g => g.id === id)?.nome ?? '';
+  const altri = [...s.giocatori.slice(k + 1), ...s.giocatori.slice(0, k)];
+  const perde = id => (s.fase === 'svela' || s.fase === 'fine') && !!s.esito?.persi.includes(id) && s.giocatori.find(g => g.id === id).haCarta;
+  $('titolino').textContent = `${s.codice}, mano ${s.mano}`;
+  $('posti').className = altri.length > 6 ? 'tanti' : '';
+  $('posti').innerHTML = altri.map((g, i) => {
+    // Ellisse: si parte in basso a sinistra e si gira in senso orario.
+    const a = Math.PI * (altri.length === 1 ? .5 : i / (altri.length - 1)) * 1.24 - Math.PI * .12;
+    let x = 50 - 43 * Math.cos(a), y = 60 - 48 * Math.sin(a);
+    const m = altri.length, su = m - 4; // in tanti: due per lato, gli altri in alto
+    if (m > 6) {
+      if (i < 2 || i >= m - 2) { x = i < 2 ? 6 : 94; y = i === 0 || i === m - 1 ? 84 : 48; }
+      else { x = 18 + 64 * (i - 2) / (su - 1); y = 14 - 4 * Math.sin(Math.PI * (i - 2) / (su - 1)); }
+    }
+    const st = g.esce ? 'Uscito' : !g.online ? 'Non connesso' : !g.vite && s.turno ? 'Eliminato' : s.turno === g.id ? 'Sta pensando' : stati[g.mossa] || '';
+    return `<div class="posto${s.turno === g.id ? ' tocca' : ''}${perde(g.id) ? ' perde' : ''}${!g.vite && !g.haCarta ? ' fuori' : ''}" data-id="${g.id}" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%">${g.id === s.mazziere ? '<span class="mazz" title="Mazziere">Mazziere</span>' : ''}<div class="cartina">${g.carta ? carta(g.carta, true) : g.haCarta ? DORSO : ''}</div><div class="nome">${esc(g.nome)}</div><div class="vite" role="img" aria-label="${vite(g.vite)}">${cuori(g.vite)}</div><div class="stato">${st}</div></div>`;
+  }).join('');
+
+  const c = io.carta, vecchia = prima?.giocatori?.find(g => g.id === s.io)?.carta;
+  if (!c || !vecchia || c.v !== vecchia.v || c.s !== vecchia.s || s.mano !== prima.mano || !$('mia').innerHTML) {
+    $('mia').innerHTML = c ? carta(c) : '';
+    $('mia').classList.remove('gira'); void $('mia').offsetWidth; if (c) $('mia').classList.add('gira');
+  }
+  $('mia').hidden = !c;
+  $('mano').style.gridTemplateColumns = c ? '' : 'minmax(0,1fr)';
+  $('mano').className = (s.turno === s.io ? 'tocca' : '') + (perde(s.io) ? ' perde' : '');
+  $('mioNome').textContent = io.nome;
+  $('mieVite').innerHTML = cuori(io.vite); $('mieVite').setAttribute('aria-label', vite(io.vite));
+  $('mioMazzo').hidden = s.mazziere !== s.io;
+  $('nomeCarta').textContent = c ? `${NOMI[c.v]} di ${c.s}` : 'Sei fuori: resti a guardare';
+  $('nota').textContent = io.mossa === 'cucu' && !io.nota ? 'Hai fatto Cucù: scambio bloccato.' : s.nota;
+
+  $('messaggio').textContent = s.fase === 'turno' ? (s.turno === s.io ? 'Tocca a te: stai o passi?' : `Tocca a ${nome(s.turno)}`) : s.fase === 'svela' ? s.esito.testo : 'Partita finita';
+  const d = s.diario.filter(x => x !== s.esito?.testo);
+  $('ultimo').textContent = d[d.length - 1] ?? '';
+  tasti();
+
+  const fine = s.fase === 'fine';
+  $('vittoria').hidden = !fine;
+  if (fine) {
+    $('chiVince').textContent = s.vincitore === s.io ? 'Hai vinto!' : `${nome(s.vincitore) || 'Partita finita'}${nome(s.vincitore) ? ' vince!' : ''}`;
+    const capo = s.capo === s.io, pronti = s.giocatori.filter(g => g.online).length;
+    $('ancora').hidden = !capo; $('ancora').disabled = pronti < 2;
+    $('dopo').textContent = capo ? (pronti < 2 ? 'Per ricominciare servono almeno 2 giocatori.' : `Siete in ${pronti}, pronti per un’altra?`) : `Per un’altra partita aspettiamo ${nome(s.capo)}.`;
+  }
+  orologio();
+}
+function tasti() {
+  const s = stato, io = s.giocatori.find(g => g.id === s.io), mio = s.turno === s.io;
+  $('tasti').hidden = !io.carta || s.fase !== 'turno';
+  $('sto').disabled = $('passo').disabled = !mio;
+  const k = s.giocatori.indexOf(io), dopo = [...s.giocatori.slice(k + 1), ...s.giocatori.slice(0, k)].find(g => g.haCarta);
+  $('conChi').textContent = s.mazziere === s.io ? 'cambio dal mazzo' : `scambio con ${dopo?.nome ?? ''}`;
+}
+function orologio() {
+  if (!stato || $('tavolo').hidden) return;
+  const r = Math.max(0, scade - Date.now()), o = $('orologio');
+  o.style.visibility = stato.fase === 'fine' ? 'hidden' : '';
+  o.style.setProperty('--p', Math.min(100, r / stato.durata * 100) + '%');
+  o.classList.toggle('fretta', stato.fase === 'turno' && r < 5500);
+  $('secondi').textContent = Math.ceil(r / 1000);
+}
+setInterval(orologio, 200);
+
+/* ---------- animazioni ---------- */
+const luogo = id => (id === stato.io ? $('mia') : document.querySelector(`.posto[data-id="${id}"] .cartina`))?.getBoundingClientRect();
+function posizioni(e) {
+  if (calmo.matches || e.tipo !== 'scambio' && e.tipo !== 'mazzo' || $('tavolo').hidden) return null;
+  const a = luogo(e.da), b = e.tipo === 'mazzo' ? $('orologio').getBoundingClientRect() : luogo(e.a);
+  return a && b && a.width && b.width ? [a, b] : null;
+}
+function anima(e, [a, b]) {
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const d = document.createElement('div');
+    d.className = 'volo'; d.innerHTML = DORSO;
+    Object.assign(d.style, { width: '56px', height: '90px', left: 0, top: 0 });
+    document.body.append(d);
+    const p = r => `translate(${r.left + r.width / 2 - 28}px,${r.top + r.height / 2 - 45}px)`;
+    d.animate([{ transform: p(x) }, { transform: p(y) }], { duration: 650, easing: 'ease-in-out' }).onfinish = () => d.remove();
+  }
+}
+let viaCucu;
+function cucu(e) {
+  const n = id => stato.giocatori.find(g => g.id === id)?.nome ?? '';
+  $('cucu').innerHTML = `<div><svg viewBox="0 0 120 100"><use href="#uccello"/></svg><strong>Cucù!</strong><span>${esc(n(e.a))} ha il Re: ${esc(n(e.da))} tiene la sua carta</span></div>`;
+  $('cucu').hidden = false; suona.cucu();
+  clearTimeout(viaCucu); viaCucu = setTimeout(() => $('cucu').hidden = true, 2200);
+}
+
+/* ---------- avvio ---------- */
+(async () => {
+  try { $('nome').value = localStorage.cucuNome || ''; } catch {}
+  const invito = (new URLSearchParams(location.search).get('stanza') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  $('codice').value = invito;
+  let qui, qua;
+  try { qui = leggi(sessionStorage); } catch {}
+  try { qua = leggi(localStorage); } catch {}
+  if (qui && (!invito || qui.codice === invito)) { sessione = qui; return collega(); }
+  if (qua) {
+    const c = await chiama('controlla', qua).catch(() => null);
+    if (c && !sessione) {
+      if (invito === c.codice && !c.online) return dentro(qua);
+      $('rientra').textContent = `Rientra nella stanza ${c.codice} come ${c.nome}`;
+      $('rientra').hidden = false;
+      $('rientra').onclick = () => dentro(qua);
+    }
+  }
+})();
+}
+</script>
+</body>
+</html>

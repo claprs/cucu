@@ -1,0 +1,9 @@
+{
+  "name": "cucu-online",
+  "version": "1.0.0",
+  "description": "Cucù, il gioco di carte italiano, online da 2 a 10 giocatori",
+  "private": true,
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
