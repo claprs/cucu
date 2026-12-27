@@ -118,6 +118,13 @@ const azioni = {
     esci(s, x);
     invia(s);
   },
+  frase(b) {
+    const { s, g } = autentica(b), adesso = Date.now();
+    if (!Number.isInteger(b.n) || b.n < 0 || b.n > 7) throw new Errore('Frase non valida.');
+    if (adesso - (g.fraseDa || 0) < 2000) throw new Errore('Una frase alla volta!');
+    g.fraseDa = adesso;
+    for (const x of s.tavolo.giocatori) if (x.flusso) x.flusso.write(`data: ${JSON.stringify({ frase: { id: g.id, n: b.n } })}\n\n`);
+  },
   esci(b) { const { s, g } = autentica(b); esci(s, g); invia(s); },
 };
 

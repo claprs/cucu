@@ -54,7 +54,7 @@ function distribuisci(t, adesso) {
   t.mazzo = mazzoNuovo();
   for (const g of t.giocatori) Object.assign(g, { carta: null, scoperta: false, mossa: '', nota: '' });
   const giro = giroDopo(t, t.mazziere);
-  for (const g of giro) g.carta = t.mazzo.pop();
+  for (const g of giro) g.carta = { ...t.mazzo.pop(), visto: [g.id] }; // visto: chi conosce questa carta
   t.ordine = giro.map(g => g.id);
   t.turno = -1;
   t.fase = 'turno';
@@ -93,7 +93,7 @@ function gioca(t, id, mossa, adesso, tempoScaduto) {
       scrivi(t, `${io.nome} pesca un Re dal mazzo: lo scambio non vale.`);
       evento(t, 'remazzo', id);
     } else {
-      io.carta = pescata;
+      io.carta = { ...pescata, visto: [id] };
       io.mossa = 'passo';
       io.nota = 'Hai cambiato la carta con la prima del mazzo.';
       scrivi(t, `${io.nome} scambia con il mazzo.`);
@@ -112,6 +112,8 @@ function gioca(t, id, mossa, adesso, tempoScaduto) {
     return avanza(t, 2, adesso);
   }
   [io.carta, altro.carta] = [altro.carta, io.carta];
+  io.carta.visto.push(id);
+  altro.carta.visto.push(altro.id);
   io.mossa = 'passo';
   io.nota = `Hai scambiato con ${altro.nome}: ora ha la tua vecchia carta.`;
   altro.nota = `${io.nome} ha scambiato con te: questa è la carta che ti ha dato.`;
@@ -189,10 +191,14 @@ function vista(t, id, adesso) {
     resta: t.scade ? Math.max(0, t.scade - adesso) : 0, durata: t.fase === 'svela' ? PAUSA_MS : TURNO_MS,
     evento: t.evento, diario: t.diario.slice(-12), esito: t.esito, vincitore: t.vincitore,
     nota: io ? io.nota : '',
-    giocatori: t.giocatori.map(g => ({
+    giocatori: t.giocatori.map(g => {
+      const pubblica = tutte || !!g.scoperta;
+      const nota = !!g.carta && g.carta.visto.includes(id); // l'ha avuta in mano: gli scambi sono pubblici, quindi sa dov'è
+      return {
       id: g.id, nome: g.nome, vite: g.vite, mossa: g.mossa, esce: !!g.esce, haCarta: !!g.carta,
-      carta: g.carta && (tutte || g.scoperta || g.id === id) ? g.carta : null, scoperta: tutte || !!g.scoperta,
-    })),
+      carta: g.carta && (pubblica || nota) ? { v: g.carta.v, s: g.carta.s } : null, scoperta: pubblica, sai: nota && !pubblica && g.id !== id,
+      };
+    }),
   };
 }
 
